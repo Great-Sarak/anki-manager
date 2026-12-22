@@ -222,7 +222,7 @@ def write_atomic(content: str) -> None:
         os.fsync(tmp.fileno())
         tmp_path = Path(tmp.name)
     try:
-        os.chmod(tmp_path, 0o644)
+        os.chmod(tmp_path, 0o640)
         os.chown(tmp_path, os.stat(ALLOWLIST_PATH).st_uid, os.stat(ALLOWLIST_PATH).st_gid)
         os.replace(tmp_path, ALLOWLIST_PATH)
     except Exception:

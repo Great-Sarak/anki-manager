@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import stat
 from pathlib import Path
 
 import pytest
@@ -160,3 +161,16 @@ class TestAtomicWrite:
             if f.name.startswith(".allowlist-")
         ]
         assert leftovers == []
+
+    def test_rewrite_preserves_0640_mode_and_ownership(self, helper):
+        mod, allowlist = helper
+        allowlist.chmod(0o640)
+        original = allowlist.stat()
+
+        data = mod.load_allowlist()
+        mod.add_pattern(data, "Myrzka", "Myrzka::NewOne")
+        mod.write_atomic(mod.emit(data))
+
+        rewritten = allowlist.stat()
+        assert stat.S_IMODE(rewritten.st_mode) == 0o640
+        assert (rewritten.st_uid, rewritten.st_gid) == (original.st_uid, original.st_gid)
